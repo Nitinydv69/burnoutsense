@@ -1,339 +1,131 @@
-# 🧠 BurnoutSense
+# BurnoutSense
 
-<div align="center">
+**A student depression-risk research prototype** built with Python, scikit-learn, FastAPI and Streamlit.
 
-### AI-Powered Student Depression-Risk Prediction System
+> **Academic-use disclaimer:** BurnoutSense is an educational prototype, not a medical or mental-health assessment tool. It must not be used for diagnosis, treatment, screening or decisions about individuals. Do not submit real or identifiable personal information.
 
-Machine Learning + FastAPI + Streamlit + Google Cloud Platform
+## Overview
 
-![Python](https://img.shields.io/badge/Python-3.11-blue)
-![FastAPI](https://img.shields.io/badge/FastAPI-API-green)
-![Streamlit](https://img.shields.io/badge/Streamlit-Frontend-red)
-![Google Cloud](https://img.shields.io/badge/Google%20Cloud-Deployed-blue)
-![ML](https://img.shields.io/badge/Machine%20Learning-ScikitLearn-orange)
+The project uses a Random Forest model trained on the Student Depression dataset. The training script uses the dataset's `Depression` target, so the model estimates that dataset-defined label; it does not establish a clinical burnout measure.
 
-</div>
+The repository contains:
+- a Streamlit interface (`streamlit_app.py`);
+- a FastAPI prediction service (`app/main.py`);
+- model inference and preprocessing (`app/predictor.py`);
+- serialized model artifacts in `app/`;
+- the training script in `training/train.py`.
 
----
+## Current deployment status
 
-## 📌 Overview
+**The previous Google Cloud deployment has been shut down.** There is no active public frontend or API endpoint at present. The code is being kept deployment-ready for a future hosting decision.
 
-**BurnoutSense** is an AI-powered student mental health risk prediction system designed to estimate **depression risk** using academic, lifestyle, and mental-health-related indicators.
-
-The system uses a **Machine Learning model** deployed through a **FastAPI backend** and served through an interactive **Streamlit frontend**, hosted on **Google Cloud Platform (GCP)**.
-
-Users provide student-related information such as:
-
-- Academic Pressure
-- Sleep Duration
-- CGPA
-- Financial Stress
-- Study Satisfaction
-- Work/Study Hours
-- Suicidal Thoughts
-- Family Mental Health History
-
-The system then predicts:
-
-✅ **Mental Health Risk (Low / High)**  
-✅ **Prediction Confidence (%)**
-
----
-
-## 🚀 Live Deployment
-
-### Frontend (Streamlit UI)
+## Architecture
 
 ```text
-http://35.242.134.99:8502
-Backend API (FastAPI)
-https://burnoutsense-196034272039.europe-west1.run.app
-Swagger Documentation
-https://burnoutsense-196034272039.europe-west1.run.app/docs
-🏗️ System Architecture
-                    ┌──────────────────────┐
-                    │       User           │
-                    └──────────┬───────────┘
-                               │
-                               ▼
-                    ┌──────────────────────┐
-                    │ Streamlit Frontend   │
-                    │ (Compute Engine VM)  │
-                    └──────────┬───────────┘
-                               │ API Request
-                               ▼
-                    ┌──────────────────────┐
-                    │ FastAPI Backend      │
-                    │ (Google Cloud Run)   │
-                    └──────────┬───────────┘
-                               │
-                               ▼
-                    ┌──────────────────────┐
-                    │ ML Model (.pkl)      │
-                    │ Scikit-Learn         │
-                    └──────────┬───────────┘
-                               │
-                               ▼
-                    ┌──────────────────────┐
-                    │ Prediction Response  │
-                    └──────────────────────┘
-Frontend
+Browser
+  |
+  v
+Streamlit frontend
+  |  BURNOUTSENSE_API_URL
+  v
+FastAPI backend
+  |
+  v
+Saved scikit-learn model + encoders
+```
 
-Technology: Streamlit
+The frontend no longer depends on the retired Cloud Run URL. Configure the backend base URL using the `BURNOUTSENSE_API_URL` environment variable or Streamlit secret. The frontend appends `/predict`.
 
-Responsibilities:
+## Run locally
 
-User Interface
-Input collection
-API communication
-Prediction visualization
+Python 3.11 is recommended.
 
-Hosted on:
-
-Google Compute Engine VM
-
-Backend API
-
-Technology: FastAPI
-
-Responsibilities:
-
-Handle API requests
-Validate input data
-Load trained ML model
-Generate predictions
-Return JSON response
-
-Hosted on:
-
-Google Cloud Run
-
-Machine Learning Model
-
-Technology: Scikit-Learn
-
-The trained model is stored using .pkl serialization for efficient inference without retraining.
-
-Files used:
-
-model.pkl
-encoders.pkl
-feature_columns.pkl
-📊 Dataset
-
-Dataset used:
-
-Student Depression Dataset (Kaggle)
-
-The dataset includes student-related mental health and academic indicators.
-
-Main features used in prediction:
-
-Feature	Description
-Academic Pressure	Academic stress level
-Work Pressure	Work-related stress
-CGPA	Academic performance
-Sleep Duration	Sleep quality indicator
-Dietary Habits	Healthy / Moderate / Unhealthy
-Study Satisfaction	Satisfaction with studies
-Job Satisfaction	Satisfaction with job/work
-Financial Stress	Financial pressure
-Suicidal Thoughts	Mental health risk indicator
-Family History	Family history of mental illness
-☁️ Google Cloud Deployment
-
-The system is deployed using two Google Cloud services.
-
-1. Compute Engine (Frontend Hosting)
-
-Used to host the Streamlit application.
-
-Configuration
-
-Property	Value
-VM Name	burnoutsense-vm
-Machine Type	e2-micro
-vCPU	2
-Memory	1 GB
-Region	europe-west2-a
-OS	Debian 12
-
-Purpose:
-
-Persistent frontend hosting
-Public web access
-Streamlit deployment
-2. Cloud Run (Backend API)
-
-Used to deploy the FastAPI backend container.
-
-Configuration
-
-Property	Value
-Service Name	burnoutsense
-Region	europe-west1
-Min Instances	0
-Max Instances	1
-Public Access	Enabled
-
-Purpose:
-
-Serverless deployment
-Cost optimization
-Automatic scaling
-
-Benefits:
-
-✅ Serverless architecture
-✅ Near-zero idle cost
-✅ Auto scaling
-✅ Production-like deployment
-
-💰 Estimated Monthly Cost
-Service	Purpose	Estimated Monthly Cost
-Compute Engine VM	Streamlit Frontend	€5–8/month
-Cloud Run	FastAPI API	€0–2/month
-Storage & Networking	Supporting resources	< €1/month
-Estimated Total Cost
-≈ €6–10/month
-
-The infrastructure was intentionally optimized for low operational cost using:
-
-Cloud Run serverless scaling
-Minimum instances = 0
-Lightweight VM configuration
-⚙️ Installation & Setup
-Clone Repository
-git clone https://github.com/Nitinydv69/burnoutsense.git
-
-cd burnoutsense
-Install Dependencies
+### 1. Install project dependencies
 
 Using Poetry:
 
+```bash
 poetry install
-Run FastAPI Backend
-poetry run uvicorn app.main:app --reload
+```
 
-Runs locally at:
+### 2. Start the API
 
-http://127.0.0.1:8000
+```bash
+poetry run uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
+```
 
-Swagger docs:
+API endpoints:
+- `http://127.0.0.1:8000/`
+- `http://127.0.0.1:8000/health`
+- `http://127.0.0.1:8000/docs`
 
-http://127.0.0.1:8000/docs
-Run Streamlit Frontend
-poetry run streamlit run streamlit_app.py \
---server.address 0.0.0.0 \
---server.port 8502
-🔬 Example Predictions
-🟢 Low Risk Example
+### 3. Start the Streamlit frontend
 
-Prediction: Low Risk
-Confidence: ~98%
+In a second terminal:
 
-Profile:
+```bash
+BURNOUTSENSE_API_URL=http://127.0.0.1:8000 poetry run streamlit run streamlit_app.py
+```
 
-Academic Pressure: 0
-Work Pressure: 0
-CGPA: 9.2
-Study Satisfaction: 10
-Sleep Duration: More than 8 hours
-Financial Stress: 0
-Suicidal Thoughts: No
-Family History: No
-🔴 High Risk Example
+On Windows PowerShell:
 
-Prediction: High Risk
-Confidence: ~93%
+```powershell
+$env:BURNOUTSENSE_API_URL = "http://127.0.0.1:8000"
+poetry run streamlit run streamlit_app.py
+```
 
-Profile:
+The frontend defaults to the local API at `http://127.0.0.1:8000` if no URL is configured.
 
-Academic Pressure: 9
-Work Pressure: 6
-CGPA: 4.8
-Study Satisfaction: 1
-Sleep Duration: Less than 5 hours
-Financial Stress: 9
-Suicidal Thoughts: Yes
-Family History: Yes
-🧪 API Example
-Request
-{
-  "Gender": "Male",
-  "Age": 22,
-  "City": "Mumbai",
-  "Profession": "Student",
-  "Academic_Pressure": 9,
-  "Work_Pressure": 6,
-  "CGPA": 4.8,
-  "Study_Satisfaction": 1,
-  "Job_Satisfaction": 1,
-  "Sleep_Duration": "Less than 5 hours",
-  "Dietary_Habits": "Unhealthy",
-  "Degree": "BCA",
-  "Have_you_ever_had_suicidal_thoughts": "Yes",
-  "Work_Study_Hours": 14,
-  "Financial_Stress": 9,
-  "Family_History_of_Mental_Illness": "Yes"
-}
-Response
-{
-  "mental_health_risk": "High Risk",
-  "confidence": 93.55
-}
-🛠️ Challenges Solved
+## Future hosting notes
 
-During deployment several engineering issues were encountered and resolved:
+### Streamlit Community Cloud
 
-Docker Build Issues
+- Deploy this repository with `streamlit_app.py` as the entry point.
+- Add a Streamlit secret named `BURNOUTSENSE_API_URL` containing the deployed API base URL, without the `/predict` suffix.
+- The API must be reachable over HTTPS from the Streamlit app.
+- The root `requirements.txt` contains the frontend dependencies used by Streamlit Community Cloud.
 
-Fixed containerization problems in the Dockerfile.
+### FastAPI container
 
-Cloud Run Port Issue
+The included `Dockerfile` runs the API on the platform-provided `PORT` (default 8080), which is suitable for container platforms such as Cloud Run. The `/health` route can be used for a basic liveness check.
 
-Configured application to correctly use Cloud Run expected ports.
+Build locally:
 
-Model Loading Errors
+```bash
+docker build -t burnoutsense-api .
+docker run --rm -p 8080:8080 burnoutsense-api
+```
 
-Resolved model path issues:
+Then visit `http://localhost:8080/docs`.
 
-app/model.pkl
-app/encoders.pkl
-app/feature_columns.pkl
-Import Errors
+## Model and evaluation limitations
 
-Corrected Python module imports:
+- The target is the dataset's `Depression` field, not a validated burnout diagnosis.
+- Training uses a single stratified 80/20 split and a Random Forest with 300 trees and maximum depth 15.
+- The project does not currently include external validation, probability calibration, prospective evaluation or a versioned model card.
+- Categorical values not seen during training are currently handled by the existing encoder fallback in `app/predictor.py`; this should be revisited before any real-world deployment.
+- The displayed maximum class probability is not necessarily a calibrated confidence estimate.
+- Features include highly sensitive mental-health-related information. Any future public demo should use synthetic/example inputs only and must not collect or retain user submissions.
 
-from app.predictor import BurnoutPredictor
-API Validation Errors (422)
+## Repository structure
 
-Unified request payload format between Streamlit and FastAPI.
+```text
+.
+├── app/
+│   ├── main.py
+│   ├── predictor.py
+│   ├── model.pkl
+│   ├── encoders.pkl
+│   └── feature_columns.pkl
+├── training/
+│   └── train.py
+├── streamlit_app.py
+├── requirements.txt
+├── Dockerfile
+├── pyproject.toml
+└── Readme.md
+```
 
-Streamlit ↔ FastAPI Integration
+## Author
 
-Ensured end-to-end communication between frontend and backend.
-
-🔮 Future Improvements
-
-Potential future upgrades include:
-
-Improved model accuracy
-Student wellness recommendations
-University analytics dashboard
-Real-time monitoring
-Better UI/UX
-Multi-class risk prediction
-📌 Academic Disclaimer
-
-This project was developed for educational and academic purposes only.
-
-It is not a medical diagnosis tool and should not be used as a substitute for professional psychological or medical evaluation.
-
-👨‍💻 Author
-
-Nitin Yadav
-University of Milan
-Master’s of Data Science for Economics and Health
-
-Project: BurnoutSense
+Nitin Yadav · University of Milan
