@@ -2,7 +2,7 @@
 
 <div align="center">
 
-### AI-Powered Student Burnout & Depression Risk Prediction System
+### AI-Powered Student Depression-Risk Prediction System
 
 Machine Learning + FastAPI + Streamlit + Google Cloud Platform
 
@@ -18,7 +18,7 @@ Machine Learning + FastAPI + Streamlit + Google Cloud Platform
 
 ## 📌 Overview
 
-**BurnoutSense** is an AI-powered student mental health risk prediction system designed to estimate **burnout and depression risk** using academic, lifestyle, and mental-health-related indicators.
+**BurnoutSense** is an AI-powered student mental health risk prediction system designed to estimate **depression risk** using academic, lifestyle, and mental-health-related indicators.
 
 The system uses a **Machine Learning model** deployed through a **FastAPI backend** and served through an interactive **Streamlit frontend**, hosted on **Google Cloud Platform (GCP)**.
 
